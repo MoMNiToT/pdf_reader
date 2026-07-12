@@ -1,0 +1,492 @@
+/* ========================================
+   PDF文档查看器 - 样式文件
+   设计风格：简洁现代，深灰主色调
+   ======================================== */
+
+/* CSS变量定义 */
+:root {
+    /* 颜色系统 */
+    --color-primary: #2D3436;
+    --color-secondary: #636E72;
+    --color-background: #FFFFFF;
+    --color-background-alt: #F5F6FA;
+    --color-text: #2D3436;
+    --color-text-secondary: #636E72;
+    --color-text-light: #B2BEC3;
+    --color-border: #DFE6E9;
+    --color-hover: #74B9FF;
+    --color-hover-dark: #0984E3;
+    --color-success: #00B894;
+    --color-error: #E17055;
+    
+    /* 字体系统 */
+    --font-family: "Source Han Sans SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 24px;
+    
+    /* 尺寸系统 */
+    --toolbar-height: 60px;
+    --nav-height: 50px;
+    --border-radius: 4px;
+    --border-radius-lg: 8px;
+    --shadow-sm: 0 2px 4px rgba(45, 52, 54, 0.1);
+    --shadow-md: 0 4px 12px rgba(45, 52, 54, 0.15);
+    --shadow-lg: 0 8px 24px rgba(45, 52, 54, 0.2);
+    
+    /* 动画系统 */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: var(--font-family);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background-color: var(--color-background);
+    overflow: hidden;
+}
+
+/* ========================================
+   工具栏样式
+   ======================================== */
+.toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--toolbar-height);
+    background-color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+    box-shadow: var(--shadow-md);
+}
+
+.toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.toolbar-title {
+    color: var(--color-background);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.document-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-text-light);
+}
+
+.doc-title {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.doc-pages {
+    font-size: var(--font-size-xs);
+}
+
+.toolbar-center {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.zoom-level {
+    color: var(--color-background);
+    font-size: var(--font-size-sm);
+    min-width: 50px;
+    text-align: center;
+}
+
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.toolbar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: transparent;
+    border: none;
+    border-radius: var(--border-radius);
+    color: var(--color-background);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.toolbar-btn:hover {
+    background-color: var(--color-secondary);
+}
+
+.toolbar-btn:active {
+    transform: scale(0.95);
+}
+
+.toolbar-btn:focus {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   主内容区样式
+   ======================================== */
+.main-content {
+    position: fixed;
+    top: var(--toolbar-height);
+    bottom: var(--nav-height);
+    left: 0;
+    right: 0;
+    background-color: var(--color-background-alt);
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* ========================================
+   加载动画
+   ======================================== */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(245, 246, 250, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    transition: opacity var(--transition-normal);
+}
+
+.loading-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    position: relative;
+}
+
+.spinner-circle {
+    width: 100%;
+    height: 100%;
+    border: 4px solid var(--color-border);
+    border-top-color: var(--color-hover);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-text {
+    margin-top: 20px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-md);
+}
+
+/* ========================================
+   PDF容器
+   ======================================== */
+.pdf-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100%;
+}
+
+#pdf-canvas {
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--border-radius-lg);
+    max-width: 100%;
+    height: auto;
+    transition: transform var(--transition-normal);
+}
+
+/* ========================================
+   底部导航控制
+   ======================================== */
+.navigation-controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--nav-height);
+    background-color: rgba(45, 52, 54, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+    box-shadow: 0 -2px 4px rgba(45, 52, 54, 0.1);
+}
+
+.nav-left, .nav-right {
+    display: flex;
+    align-items: center;
+}
+
+.nav-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background-color: var(--color-secondary);
+    border: none;
+    border-radius: var(--border-radius-lg);
+    color: var(--color-background);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.nav-btn:hover:not(:disabled) {
+    background-color: var(--color-hover);
+}
+
+.nav-btn:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.nav-btn:focus {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+}
+
+.page-input-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-background);
+}
+
+.page-input {
+    width: 60px;
+    height: 32px;
+    background-color: var(--color-secondary);
+    border: 1px solid var(--color-text-light);
+    border-radius: var(--border-radius);
+    color: var(--color-background);
+    font-size: var(--font-size-sm);
+    text-align: center;
+    padding: 4px 8px;
+}
+
+.page-input:focus {
+    outline: none;
+    border-color: var(--color-hover);
+}
+
+.page-total {
+    font-size: var(--font-size-sm);
+}
+
+/* ========================================
+   错误提示模态框
+   ======================================== */
+.error-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(45, 52, 54, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+}
+
+.error-modal.hidden {
+    display: none;
+}
+
+.error-content {
+    background-color: var(--color-background);
+    padding: 30px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    max-width: 400px;
+    text-align: center;
+}
+
+.error-title {
+    color: var(--color-error);
+    font-size: var(--font-size-xl);
+    margin-bottom: 16px;
+}
+
+.error-message {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.error-close-btn {
+    background-color: var(--color-primary);
+    color: var(--color-background);
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 12px 24px;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.error-close-btn:hover {
+    background-color: var(--color-secondary);
+}
+
+/* ========================================
+   响应式设计
+   ======================================== */
+
+/* 平板设备 (<1024px) */
+@media (max-width: 1024px) {
+    .toolbar {
+        padding: 0 15px;
+    }
+    
+    .toolbar-title {
+        font-size: var(--font-size-md);
+    }
+    
+    .doc-title {
+        max-width: 200px;
+    }
+}
+
+/* 移动设备 (<768px) */
+@media (max-width: 768px) {
+    .toolbar {
+        height: 50px;
+    }
+    
+    .toolbar-title {
+        display: none;
+    }
+    
+    .doc-title {
+        max-width: 150px;
+        font-size: var(--font-size-xs);
+    }
+    
+    .toolbar-btn {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .toolbar-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+    
+    .main-content {
+        top: 50px;
+        bottom: 45px;
+        padding: 10px;
+    }
+    
+    .navigation-controls {
+        height: 45px;
+    }
+    
+    .nav-btn {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .page-input {
+        width: 50px;
+    }
+}
+
+/* ========================================
+   打印样式
+   ======================================== */
+@media print {
+    .toolbar,
+    .navigation-controls,
+    .loading-overlay,
+    .error-modal {
+        display: none !important;
+    }
+    
+    .main-content {
+        position: static;
+        overflow: visible;
+    }
+    
+    #pdf-canvas {
+        box-shadow: none;
+        max-width: 100%;
+    }
+}
+
+/* ========================================
+   全屏模式样式
+   ======================================== */
+:fullscreen .toolbar {
+    background-color: rgba(45, 52, 54, 0.95);
+}
+
+:fullscreen .navigation-controls {
+    background-color: rgba(45, 52, 54, 0.95);
+}
+
+:fullscreen .main-content {
+    padding: 40px;
+}
